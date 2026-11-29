@@ -99,14 +99,16 @@ impl Layout {
             .map(|member| self.value(&mut member.item, depth + 1, self.indent * (depth + 1), 1))
             .collect();
         let one_line = one_line_written(&held);
-        // Opening cannot make room for the members if their indent already fills the column.
-        let wraps_for_width = self.indent.saturating_mul(depth + 1) < self.column_width
+        // Opening cannot make room for the members if their indent already fills the column, and
+        // an empty array has no members to make room for.
+        let wraps_for_width = !array.members.is_empty()
+            && self.indent.saturating_mul(depth + 1) < self.column_width
             && prefix + suffix + one_line.columns > self.column_width;
         if !(array.trailing_comma || wraps_for_width || holds_a_comment(&array.members, &array.trailing)) {
             self.inline_array(array);
             return one_line;
         }
-        let trailing = array.trailing_comma || (wraps_for_width && !array.members.is_empty());
+        let trailing = array.trailing_comma || wraps_for_width;
         self.explode_array(array, depth, trailing);
         written_members(&array.members, &held, array.trailing_comma, &array.trailing)
     }

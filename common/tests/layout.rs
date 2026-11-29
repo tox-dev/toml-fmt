@@ -56,12 +56,11 @@ fn a_multiline_array_that_fits_closes_up_without_a_comma() {
     assert_eq!(lay_out("long_key = [\n  1,\n  2\n]\n", 120), "long_key = [ 1, 2 ]\n");
 }
 
+/// Splitting an empty array over two lines leaves the first as wide as before, so it gains nothing.
 #[test]
-fn a_width_limit_adds_no_comma_to_an_empty_array() {
-    let empty = "long_key = [\n]\n";
-
-    assert_eq!(lay_out("long_key = []\n", 12), empty);
-    assert_eq!(lay_out(empty, 12), empty);
+fn an_empty_array_stays_closed_past_the_column() {
+    assert_eq!(lay_out("long_key = []\n", 12), "long_key = []\n");
+    assert_eq!(lay_out("long_key = [\n]\n", 12), "long_key = []\n");
 }
 
 #[test]
