@@ -41,12 +41,25 @@ fn an_array_wrapped_to_fit_an_end_of_line_comment_gains_a_comma() {
     assert_eq!(lay_out("a = [ 1, 2 ]  # note\n", 12), "a = [\n  1,\n  2,\n]  # note\n");
 }
 
+/// An array the file already wrote over lines gets the same comma as one the formatter wrapped, so
+/// adding a member touches one line whichever way the file was written.
 #[test]
-fn a_width_limit_adds_no_comma_to_an_existing_multiline_array_or_an_empty_array() {
-    let multiline = "long_key = [\n  1,\n  2\n]\n";
+fn a_multiline_array_held_open_by_the_width_gains_a_comma() {
+    let wrapped = "long_key = [\n  1,\n  2,\n]\n";
+
+    assert_eq!(lay_out("long_key = [\n  1,\n  2\n]\n", 12), wrapped);
+    assert_eq!(lay_out(wrapped, 12), wrapped);
+}
+
+#[test]
+fn a_multiline_array_that_fits_closes_up_without_a_comma() {
+    assert_eq!(lay_out("long_key = [\n  1,\n  2\n]\n", 120), "long_key = [ 1, 2 ]\n");
+}
+
+#[test]
+fn a_width_limit_adds_no_comma_to_an_empty_array() {
     let empty = "long_key = [\n]\n";
 
-    assert_eq!(lay_out(multiline, 12), multiline);
     assert_eq!(lay_out("long_key = []\n", 12), empty);
     assert_eq!(lay_out(empty, 12), empty);
 }

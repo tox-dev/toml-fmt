@@ -91,7 +91,6 @@ impl Layout {
     }
 
     fn array(self, array: &mut Array<'_>, depth: usize, prefix: usize, suffix: usize) -> Written {
-        let was_open = array.members.iter().any(|member| member.lead.is_multiline());
         // a comma follows a member wherever the array ends up, so it is part of how wide the line
         // that member closes on runs
         let held: Vec<Written> = array
@@ -107,7 +106,7 @@ impl Layout {
             self.inline_array(array);
             return one_line;
         }
-        let trailing = array.trailing_comma || (wraps_for_width && !was_open && !array.members.is_empty());
+        let trailing = array.trailing_comma || (wraps_for_width && !array.members.is_empty());
         self.explode_array(array, depth, trailing);
         written_members(&array.members, &held, array.trailing_comma, &array.trailing)
     }
