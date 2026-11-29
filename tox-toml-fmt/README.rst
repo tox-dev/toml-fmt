@@ -100,8 +100,8 @@ formatting and reports its source.
 Spacing
 -------
 
-``sub_table_spacing`` inserts text between child tables in one group. ``separate_root_table`` inserts text between root
-groups. Each ``\n`` adds one blank line.
+``sub_table_spacing`` inserts text between child tables in one group in long form. ``separate_root_table`` inserts
+text between root groups. Each ``\n`` adds one blank line.
 
 String wrapping
 ---------------
@@ -266,7 +266,8 @@ Long form uses headers:
    value = 1
 
 ``expand_tables`` and ``collapse_tables`` override individual paths. Root groups have one blank line between them.
-Child tables stay adjacent unless ``sub_table_spacing`` adds a gap.
+In long form, child tables stay adjacent unless ``sub_table_spacing`` adds a gap. In short form, a child table that
+``expand_tables`` keeps under its own header sits one blank line below its parent.
 
 Environment tables retain ``[env.NAME]`` headers regardless of ``table_format``:
 
