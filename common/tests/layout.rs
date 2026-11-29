@@ -365,6 +365,16 @@ fn a_nested_array_leaves_room_for_the_comma_after_it() {
     assert!(written.lines().all(|line| line.len() <= 20), "{written}");
 }
 
+#[test]
+fn a_nested_array_leaves_room_for_the_comment_closing_its_line() {
+    let source = "k = [\n  [ \"aaa\", \"bbb\" ],  # note here\n  [ \"c\" ],\n]\n";
+    let wrapped = "k = [\n  [\n    \"aaa\",\n    \"bbb\",\n  ],  # note here\n  [ \"c\" ],\n]\n";
+
+    assert_eq!(lay_out(source, 32), source);
+    assert_eq!(lay_out(source, 31), wrapped);
+    assert_eq!(lay_out(wrapped, 31), wrapped);
+}
+
 /// A member the file wrote on a line of its own starts where that line's indent leaves it, so what
 /// stands above it does not decide whether its value fits.
 #[test]
