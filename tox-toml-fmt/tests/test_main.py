@@ -138,7 +138,7 @@ def test_indent(tmp_path: Path, indent: int) -> None:
     expected = f"""\
     requires = [
     {" " * indent}"packaging>=24",
-    {" " * indent}"tox>=4.22"
+    {" " * indent}"tox>=4.22",
     ]
     """
     pyproject_toml = tmp_path / "tox.toml"

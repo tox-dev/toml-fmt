@@ -86,7 +86,8 @@ Short arrays stay on one line:
 
     keywords = ["python", "toml"]
 
-The formatter adds a trailing comma when it wraps a non-empty single-line array to fit ``column_width``.
+The formatter adds a trailing comma to a non-empty array that spans lines because it does not fit ``column_width``,
+whether the file wrote it on one line or several.
 It measures the full line, including the key, indentation, and any end-of-line comment.
 
 .. fmt-example::
