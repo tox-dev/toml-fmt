@@ -2,6 +2,33 @@
 
 ## pyproject-fmt
 
+### 2.31.3 (2026-11-30)
+
+<a name="release-pyproject-fmt-2-31-3"></a>
+
+<a name="release-pyproject-fmt-2-31-3-fixed"></a>
+
+#### Fixed
+
+- Keep an empty array on one line when its line exceeds `column_width`, since splitting it into `key = [` and `]` does
+  not shorten the line ([#570](https://github.com/tox-dev/toml-fmt/pull/570)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+- Add a trailing comma to an array the file already wrote over several lines when it stays multiline because it does not
+  fit `column_width` ([#571](https://github.com/tox-dev/toml-fmt/pull/571)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+- Count the end-of-line comment after an array nested in a multiline array toward `column_width`, so a line it pushes
+  past the limit now wraps ([#569](https://github.com/tox-dev/toml-fmt/pull/569)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-pyproject-fmt-2-31-3-documentation"></a>
+
+#### Documentation
+
+- Correct the docs for a trailing `*` in `skip_wrap_for_keys`, which also covers keys in sub-tables, and for
+  `sub_table_spacing`, which applies only in long form. In short form, a table kept by `expand_tables` sits one blank
+  line below its parent ([#572](https://github.com/tox-dev/toml-fmt/pull/572)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+
 ### 2.31.2 (2026-11-19)
 
 <a name="release-pyproject-fmt-2-31-2"></a>
