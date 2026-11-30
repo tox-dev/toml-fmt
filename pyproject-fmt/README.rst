@@ -138,8 +138,8 @@ tool tables and arrays of tables.
 Spacing
 -------
 
-``sub_table_spacing`` inserts text between child tables in one group. ``separate_root_table`` inserts text between root
-groups. Each ``\n`` adds one blank line:
+``sub_table_spacing`` inserts text between child tables in one group in long form. ``separate_root_table`` inserts
+text between root groups. Each ``\n`` adds one blank line:
 
 .. code-block:: toml
 
@@ -161,7 +161,7 @@ Patterns match dotted key segments:
 
 - ``tool.bumpversion.parse`` names one key.
 - ``*.parse`` names any path ending in ``parse``.
-- ``tool.bumpversion.*`` names direct children of ``tool.bumpversion``.
+- ``tool.bumpversion.*`` names every key under ``tool.bumpversion``, including keys in its sub-tables.
 - ``tool.*.parse`` names one segment between ``tool`` and ``parse``.
 - ``*`` names every key.
 
@@ -383,7 +383,9 @@ short form:
    [tool.coverage.report]
    skip_covered = true
 
-Root groups have one blank line between them. Child tables stay adjacent unless ``sub_table_spacing`` adds a gap:
+Root groups have one blank line between them. In short form, a child table that ``expand_tables`` keeps under its own
+header sits one blank line below its parent. In long form, child tables stay adjacent unless ``sub_table_spacing``
+adds a gap:
 
 .. code-block:: toml
 

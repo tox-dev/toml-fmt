@@ -162,7 +162,9 @@ short form:
     [tool.coverage.run]
     branch = true
 
-Root groups have one blank line between them. Child tables stay adjacent unless ``sub_table_spacing`` adds a gap:
+Root groups have one blank line between them. In short form, a child table that ``expand_tables`` keeps under its own
+header sits one blank line below its parent. In long form, child tables stay adjacent unless ``sub_table_spacing``
+adds a gap:
 
 .. fmt-example::
     :config: table_format=long sub_table_spacing=\n

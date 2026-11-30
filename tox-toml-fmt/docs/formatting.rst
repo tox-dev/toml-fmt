@@ -106,7 +106,8 @@ Long form uses headers:
     sub.value = 1
 
 ``expand_tables`` and ``collapse_tables`` override individual paths. Root groups have one blank line between them.
-Child tables stay adjacent unless ``sub_table_spacing`` adds a gap.
+In long form, child tables stay adjacent unless ``sub_table_spacing`` adds a gap. In short form, a child table that
+``expand_tables`` keeps under its own header sits one blank line below its parent.
 
 Environment tables retain ``[env.NAME]`` headers regardless of ``table_format``:
 

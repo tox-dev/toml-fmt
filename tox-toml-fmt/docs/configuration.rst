@@ -55,8 +55,8 @@ formatting and reports its source.
 Spacing
 -------
 
-``sub_table_spacing`` inserts text between child tables in one group. ``separate_root_table`` inserts text between root
-groups. Each ``\n`` adds one blank line.
+``sub_table_spacing`` inserts text between child tables in one group in long form. ``separate_root_table`` inserts
+text between root groups. Each ``\n`` adds one blank line.
 
 String wrapping
 ---------------
