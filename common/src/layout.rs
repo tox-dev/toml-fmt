@@ -91,12 +91,19 @@ impl Layout {
     }
 
     fn array(self, array: &mut Array<'_>, depth: usize, prefix: usize, suffix: usize) -> Written {
-        // a comma follows a member wherever the array ends up, so it is part of how wide the line
-        // that member closes on runs
+        // a comma follows a member wherever the array ends up, and the first comment after it closes
+        // its line, so both are part of how wide the line that member closes on runs
         let held: Vec<Written> = array
             .members
             .iter_mut()
-            .map(|member| self.value(&mut member.item, depth + 1, self.indent * (depth + 1), 1))
+            .map(|member| {
+                let comment = comments_of(&member.trail)
+                    .into_iter()
+                    .chain(comments_of(&member.after))
+                    .next()
+                    .map_or(0, |text| crate::width::columns(&text) + COMMENT_GAP.len());
+                self.value(&mut member.item, depth + 1, self.indent * (depth + 1), 1 + comment)
+            })
             .collect();
         let one_line = one_line_written(&held);
         // Opening cannot make room for the members if their indent already fills the column, and
