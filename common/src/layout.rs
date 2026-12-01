@@ -115,8 +115,9 @@ impl Layout {
             self.inline_array(array);
             return one_line;
         }
-        let trailing = array.trailing_comma || wraps_for_width;
-        self.explode_array(array, depth, trailing);
+        // whatever holds an array open, a comma closes its last member, so adding a member touches
+        // one line however the file wrote it
+        self.explode_array(array, depth, !array.members.is_empty());
         written_members(&array.members, &held, array.trailing_comma, &array.trailing)
     }
 

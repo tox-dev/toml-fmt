@@ -176,9 +176,8 @@ Short arrays stay on one line:
    # After
    env_list = [ "py313", "py312", "lint" ]
 
-The formatter adds a trailing comma to a non-empty array that spans lines because it does not fit ``column_width``,
-whether the file wrote it on one line or several.
-It measures the full line, including the key, indentation, and any end-of-line comment.
+An array that does not fit ``column_width`` is written one member per line. The formatter measures the full line,
+including the key, indentation, and any end-of-line comment.
 
 .. code-block:: toml
 
@@ -210,12 +209,22 @@ A member comment also retains multiline form:
 
 .. code-block:: toml
 
+   # Before
+   deps = [
+     "pytest>=7",   # testing framework
+     "coverage>=7"
+   ]
+
+   # After
    deps = [
      "pytest>=7",   # testing framework
      "coverage>=7",
    ]
 
 An array uses multiline form when it has a trailing comma, exceeds ``column_width``, or contains a member comment.
+
+Every non-empty array written over several lines ends with a trailing comma, whichever of these keeps it there, so
+adding a member changes one line.
 
 String Wrapping
 ~~~~~~~~~~~~~~~

@@ -230,7 +230,7 @@ fn the_first_and_last_members_hand_their_comments_on_too() {
     );
     assert_eq!(
         dropped("a = [\n  \"keep\",\n  \"drop\", # last\n]\n"),
-        "a = [\n  \"keep\"\n  # last\n]\n"
+        "a = [\n  \"keep\",\n  # last\n]\n"
     );
 }
 
