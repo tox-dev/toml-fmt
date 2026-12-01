@@ -186,14 +186,14 @@ where
     let mut kept: Vec<Member<'_, Value<'_>>> = Vec::with_capacity(array.members.len());
     for (index, mut member) in std::mem::take(&mut array.members).into_iter().enumerate() {
         if keep(&member) {
-            member.lead.parts_mut().splice(0..0, carried.drain(..));
+            hand_on(&mut member.lead, carried.drain(..));
             kept.push(member);
         } else {
             last_kept &= index != last;
             carry(&mut carried, &member);
         }
     }
-    array.trailing.parts_mut().splice(0..0, carried);
+    hand_on(&mut array.trailing, carried.into_iter());
     array.members = kept;
     // an array stays open on the comma that closes it, and dropping the member that comma followed
     // closes the array with it
@@ -212,9 +212,26 @@ fn carry<'a>(carried: &mut Vec<Pad<'a>>, member: &Member<'a, Value<'a>>) {
         .chain(member.after.parts())
         .filter(|part| matches!(part, Pad::Comment(_)));
     for comment in comments {
+        carried.push(Pad::Newline(LineEnding::Lf));
         carried.push(comment.clone());
+    }
+}
+
+/// Put the carried comments ahead of a run, ending the line the last of them closes unless the run
+/// already starts a fresh one, so they set nothing apart with an empty line the file never wrote.
+fn hand_on<'a>(run: &mut Padding<'a>, carried: impl Iterator<Item = Pad<'a>>) {
+    let mut carried: Vec<Pad<'a>> = carried.collect();
+    if carried.is_empty() {
+        return;
+    }
+    let starts_a_line = matches!(
+        run.parts().iter().find(|part| !matches!(part, Pad::Space(_))),
+        Some(Pad::Newline(_))
+    );
+    if !starts_a_line {
         carried.push(Pad::Newline(LineEnding::Lf));
     }
+    run.parts_mut().splice(0..0, carried);
 }
 
 /// Rewrite the text of every string member.

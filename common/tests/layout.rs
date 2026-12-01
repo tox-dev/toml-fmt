@@ -506,6 +506,32 @@ fn lay_out(source: &str, column_width: usize) -> String {
     document.to_string()
 }
 
+/// An empty line sets what follows it apart wherever the file put it among an array's comments, so
+/// it stays there, and a comment the layout moved onto a line of its own does not lose the gap the
+/// next run would read below it. One right above the closing bracket sets nothing apart.
+#[test]
+fn an_empty_line_among_comments_stays_where_the_file_put_it() {
+    for (source, expected) in [
+        ("a = [1 # a\n, # b\n\n0]\n", "a = [\n  1,  # a\n  # b\n\n  0,\n]\n"),
+        ("a = [\n  1,\n  # b\n\n  0,\n]\n", "a = [\n  1,\n  # b\n\n  0,\n]\n"),
+        ("a = [\n  1,\n\n  # b\n  0,\n]\n", "a = [\n  1,\n\n  # b\n  0,\n]\n"),
+        (
+            "a = [\n  1,\n  # b\n\n  # c\n  0,\n]\n",
+            "a = [\n  1,\n  # b\n\n  # c\n  0,\n]\n",
+        ),
+        (
+            "a = [\n  1,\n\n\n  # b\n\n\n  0,\n]\n",
+            "a = [\n  1,\n\n  # b\n\n  0,\n]\n",
+        ),
+        ("a = [\n  1,\n\n  # end\n\n]\n", "a = [\n  1,\n\n  # end\n]\n"),
+        ("a = [\n  1,\n\n]\n", "a = [\n  1,\n]\n"),
+    ] {
+        let written = lay_out(source, 120);
+        assert_eq!(written, expected, "from\n{source}");
+        assert_eq!(lay_out(&written, 120), written, "not stable from\n{source}");
+    }
+}
+
 /// Whatever holds an array open, be it a comma, the width, or a comment in any slot the file can
 /// put one, every array written over lines closes its last member with a comma, and laying the
 /// result out again changes nothing.

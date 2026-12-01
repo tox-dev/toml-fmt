@@ -136,20 +136,17 @@ impl Layout {
 
     fn explode_array(self, array: &mut Array<'_>, depth: usize, trailing: bool) {
         for member in &mut array.members {
-            let comments = comments_of(&member.lead);
-            let blank = leads_with_blank(&member.lead);
-            member.lead = self.line_break(depth + 1, depth + 1, &comments);
-            if blank {
-                member.lead.parts_mut().insert(0, Pad::Newline(self.ending));
-            }
+            let (comments, blank) = own_lines(&member.lead);
+            member.lead = self.line_break(depth + 1, depth + 1, &comments, blank);
             // a comment can sit either side of the comma, and each one runs to the end of its own
             // line, so only the first closes this one
             member.after = self.closing_comments(depth + 1, &member.trail, &member.after);
             member.trail = Padding::default();
         }
         array.trailing_comma = trailing;
-        let comments = comments_of(&array.trailing);
-        array.trailing = self.line_break(depth, depth + 1, &comments);
+        // an empty line right above the closing bracket sets nothing apart
+        let (comments, _) = own_lines(&array.trailing);
+        array.trailing = self.line_break(depth, depth + 1, &comments, false);
     }
 
     /// An inline table is written on one line, `{ a = 1, b = 2 }`.
@@ -190,14 +187,26 @@ impl Layout {
         one_line_written(&held)
     }
 
-    /// Rebuild the run before a member: each comment keeps the line it had, and the member lands
-    /// on a fresh one.
-    fn line_break(self, depth: usize, comment_depth: usize, comments: &[String]) -> Padding<'static> {
+    /// Rebuild the run before a member: each comment keeps the line it had and the empty line the
+    /// file wrote above it, and the member lands on a fresh line.
+    fn line_break(
+        self,
+        depth: usize,
+        comment_depth: usize,
+        comments: &[(bool, String)],
+        blank_before_item: bool,
+    ) -> Padding<'static> {
         let mut padding = Padding::default();
         padding.parts_mut().push(Pad::Newline(self.ending));
-        for comment in comments {
+        for (blank, comment) in comments {
+            if *blank {
+                padding.parts_mut().push(Pad::Newline(self.ending));
+            }
             padding.parts_mut().push(Pad::Space(self.pad(comment_depth).into()));
             padding.parts_mut().push(Pad::Comment(comment.clone().into()));
+            padding.parts_mut().push(Pad::Newline(self.ending));
+        }
+        if blank_before_item {
             padding.parts_mut().push(Pad::Newline(self.ending));
         }
         if depth > 0 {
@@ -471,14 +480,24 @@ fn written_members<T>(
     written.then(Written::text(&trailing.to_string())).then(Written::of(1))
 }
 
-/// Whether an empty line was written above the member, which the file used to set it apart from
-/// the ones before it.
-fn leads_with_blank(padding: &Padding<'_>) -> bool {
-    padding
-        .parts()
-        .iter()
-        .take_while(|part| !matches!(part, Pad::Comment(_)))
-        .filter(|part| matches!(part, Pad::Newline(_)))
-        .count()
-        > 1
+/// The comments a run holds on lines of their own, each with whether the file left an empty line
+/// above it, and whether it left one above what follows the run.
+///
+/// An empty line is how a file sets one thing apart from what precedes it, so it is kept wherever
+/// it stood among the comments: dropping one only where a comment moved lines would undo the very
+/// layout the formatter wrote, and a second run would differ from the first.
+fn own_lines(padding: &Padding<'_>) -> (Vec<(bool, String)>, bool) {
+    let mut breaks = 0;
+    let mut comments = Vec::new();
+    for part in padding.parts() {
+        match part {
+            Pad::Newline(_) => breaks += 1,
+            Pad::Comment(text) => {
+                comments.push((breaks > 1, text.to_string()));
+                breaks = 0;
+            }
+            Pad::Space(_) => {}
+        }
+    }
+    (comments, breaks > 1)
 }
