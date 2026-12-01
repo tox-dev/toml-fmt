@@ -209,9 +209,16 @@ A member comment also retains multiline form:
 
 .. code-block:: toml
 
+   # Before
    deps = [
      "pytest>=7",   # testing framework
      "coverage>=7"
+   ]
+
+   # After
+   deps = [
+     "pytest>=7",   # testing framework
+     "coverage>=7",
    ]
 
 An array uses multiline form when it has a trailing comma, exceeds ``column_width``, or contains a member comment.

@@ -316,9 +316,16 @@ A member comment also retains multiline form:
 
 .. code-block:: toml
 
+   # Before
    lint.ignore = [
      "E501", # too long
      "E701"
+   ]
+
+   # After
+   lint.ignore = [
+     "E501", # too long
+     "E701",
    ]
 
 Every non-empty array written over several lines ends with a trailing comma, whichever of these keeps it there, so
