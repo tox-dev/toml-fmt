@@ -6,7 +6,8 @@
 //! and removing one leaves the array as open or as closed as the file wrote it.
 
 use std::cmp::Ordering;
-use std::collections::HashSet;
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 
 use lexical_sort::natural_lexical_cmp;
 use toml_doc::{Array, LineEnding, Member, Pad, Padding, Repr, Value};
@@ -157,9 +158,18 @@ pub fn dedupe_strings<K>(array: &mut Array<'_>, to_key: &K)
 where
     K: Fn(&str) -> String,
 {
-    let mut seen = HashSet::new();
-    remove_members(array, |member| {
-        string_of(member).is_none_or(|text| seen.insert(to_key(&text)))
+    let mut seen: HashMap<String, usize> = HashMap::new();
+    remove_members(array, &mut |member, at| {
+        let Some(text) = string_of(member) else {
+            return Fate::Keep;
+        };
+        match seen.entry(to_key(&text)) {
+            Entry::Occupied(first) => Fate::Repeats(*first.get()),
+            Entry::Vacant(slot) => {
+                slot.insert(at);
+                Fate::Keep
+            }
+        }
     });
 }
 
@@ -168,32 +178,52 @@ pub fn retain_strings<P>(array: &mut Array<'_>, mut keep: P)
 where
     P: FnMut(&str) -> bool,
 {
-    remove_members(array, |member| string_of(member).is_none_or(|text| keep(&text)));
+    remove_members(array, &mut |member, _| {
+        if string_of(member).is_none_or(|text| keep(&text)) {
+            Fate::Keep
+        } else {
+            Fate::Drop
+        }
+    });
+}
+
+/// What becomes of a member when an array is thinned out.
+enum Fate {
+    Keep,
+    Drop,
+    /// The member says again what the kept member at this index says.
+    Repeats(usize),
 }
 
 /// Drop members, moving the comments a dropped member led with onto whatever follows it.
 ///
 /// A comment closing the line above sits in the next member's lead, so removing that member without
-/// this would take a comment about something else along with it. The commas are the array's, so
-/// what is left keeps the trailing comma the file wrote.
-fn remove_members<K>(array: &mut Array<'_>, mut keep: K)
-where
-    K: FnMut(&Member<'_, Value<'_>>) -> bool,
-{
+/// this would take a comment about something else along with it. A repeat's own line closes with
+/// a note about the value it repeats, so that note moves to the member it repeats rather than on.
+/// The commas are the array's, so what is left keeps the trailing comma the file wrote.
+fn remove_members(array: &mut Array<'_>, fate: &mut dyn FnMut(&Member<'_, Value<'_>>, usize) -> Fate) {
     let last = array.members.len().saturating_sub(1);
     let mut last_kept = true;
     let mut carried: Vec<Pad<'_>> = Vec::new();
     let mut kept: Vec<Member<'_, Value<'_>>> = Vec::with_capacity(array.members.len());
     for (index, mut member) in std::mem::take(&mut array.members).into_iter().enumerate() {
-        if keep(&member) {
-            member.lead.parts_mut().splice(0..0, carried.drain(..));
-            kept.push(member);
-        } else {
-            last_kept &= index != last;
-            carry(&mut carried, &member);
+        match fate(&member, kept.len()) {
+            Fate::Keep => {
+                hand_on(&mut member.lead, carried.drain(..));
+                kept.push(member);
+            }
+            Fate::Drop => {
+                last_kept &= index != last;
+                carry(&mut carried, &[&member.lead, &member.trail, &member.after]);
+            }
+            Fate::Repeats(at) => {
+                last_kept &= index != last;
+                carry(&mut carried, &[&member.lead]);
+                close_with(&mut kept[at].after, &[&member.trail, &member.after]);
+            }
         }
     }
-    array.trailing.parts_mut().splice(0..0, carried);
+    hand_on(&mut array.trailing, carried.into_iter());
     array.members = kept;
     // an array stays open on the comma that closes it, and dropping the member that comma followed
     // closes the array with it
@@ -203,18 +233,48 @@ where
 /// A dropped member's comments are about what the file still says around them, so they move to
 /// whatever follows it. Each keeps a line of its own, since a comment runs to the end of its line
 /// and would otherwise swallow the value written after it.
-fn carry<'a>(carried: &mut Vec<Pad<'a>>, member: &Member<'a, Value<'a>>) {
-    let comments = member
-        .lead
-        .parts()
-        .iter()
-        .chain(member.trail.parts())
-        .chain(member.after.parts())
-        .filter(|part| matches!(part, Pad::Comment(_)));
-    for comment in comments {
+fn carry<'a>(carried: &mut Vec<Pad<'a>>, runs: &[&Padding<'a>]) {
+    for comment in comments_in(runs) {
+        carried.push(Pad::Newline(LineEnding::Lf));
         carried.push(comment.clone());
+    }
+}
+
+/// Close a kept member's line with the comments another member closed its own with: the first one
+/// shares the line, and any after it take lines of their own.
+fn close_with<'a>(after: &mut Padding<'a>, runs: &[&Padding<'a>]) {
+    for comment in comments_in(runs) {
+        let separator = if after.has_comment() {
+            Pad::Newline(LineEnding::Lf)
+        } else {
+            Pad::Space(" ".into())
+        };
+        after.parts_mut().push(separator);
+        after.parts_mut().push(comment.clone());
+    }
+}
+
+fn comments_in<'p, 'a>(runs: &'p [&'p Padding<'a>]) -> impl Iterator<Item = &'p Pad<'a>> {
+    runs.iter()
+        .flat_map(|run| run.parts())
+        .filter(|part| matches!(part, Pad::Comment(_)))
+}
+
+/// Put the carried comments ahead of a run, ending the line the last of them closes unless the run
+/// already starts a fresh one, so they set nothing apart with an empty line the file never wrote.
+fn hand_on<'a>(run: &mut Padding<'a>, carried: impl Iterator<Item = Pad<'a>>) {
+    let mut carried: Vec<Pad<'a>> = carried.collect();
+    if carried.is_empty() {
+        return;
+    }
+    let starts_a_line = matches!(
+        run.parts().iter().find(|part| !matches!(part, Pad::Space(_))),
+        Some(Pad::Newline(_))
+    );
+    if !starts_a_line {
         carried.push(Pad::Newline(LineEnding::Lf));
     }
+    run.parts_mut().splice(0..0, carried);
 }
 
 /// Rewrite the text of every string member.
