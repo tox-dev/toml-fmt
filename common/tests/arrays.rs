@@ -243,7 +243,7 @@ fn deduping_and_filtering_keep_the_comments_of_what_they_drop() {
     arrays::dedupe_strings(array, &str::to_owned);
     assert_eq!(
         written(&mut document),
-        "a = [\n  \"one\",\n  # duplicate\n  \"two\",\n]\n"
+        "a = [\n  \"one\",  # duplicate\n  \"two\",\n]\n"
     );
 
     let mut document = parse("a = [\n  \"one\",\n  \"drop\", # dropped\n  \"two\",\n]\n");
@@ -255,6 +255,46 @@ fn deduping_and_filtering_keep_the_comments_of_what_they_drop() {
         written(&mut document),
         "a = [\n  \"one\",\n  # dropped\n  \"two\",\n]\n"
     );
+}
+
+/// A repeat says what the member it repeats says, so the note closing its line describes that
+/// member and moves onto its line. A comment on a line of its own above the repeat heads what comes
+/// next, so it passes on like any dropped member's.
+#[test]
+fn a_dropped_repeat_hands_the_note_on_its_line_to_the_member_it_repeats() {
+    let deduped = |source: &str| {
+        let mut document = parse(source);
+        let Value::Array(array) = &mut document.root[0].key_value.value else {
+            panic!("the test source holds an array");
+        };
+        arrays::dedupe_strings(array, &str::to_owned);
+        let out = written(&mut document);
+        assert!(toml_doc::parse(&out).is_ok(), "{out}");
+        out
+    };
+
+    for (source, expected) in [
+        (
+            "a = [\n  \"b\",\n  \"b\" # on second\n]\n",
+            "a = [\n  \"b\",  # on second\n]\n",
+        ),
+        (
+            "a = [\n  \"b\", # first\n  \"c\",\n  \"b\", # second\n]\n",
+            "a = [\n  \"b\",  # first\n  # second\n  \"c\",\n]\n",
+        ),
+        (
+            "a = [\n  \"b\",\n  # heads c\n  \"b\",\n  \"c\",\n]\n",
+            "a = [\n  \"b\",\n  # heads c\n  \"c\",\n]\n",
+        ),
+        (
+            "a = [\n  \"b\",\n  \"b\" # before the comma\n  , # after the comma\n  \"c\",\n]\n",
+            "a = [\n  \"b\",  # before the comma\n  # after the comma\n  \"c\",\n]\n",
+        ),
+    ] {
+        let out = deduped(source);
+        assert_eq!(out, expected, "from\n{source}");
+        assert_eq!(deduped(&out), out, "not stable from\n{source}");
+    }
 }
 
 /// The order almost every list in a formatted file reads in: what a name says rather than how it is
