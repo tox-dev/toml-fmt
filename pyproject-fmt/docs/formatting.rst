@@ -86,9 +86,8 @@ Short arrays stay on one line:
 
     keywords = ["python", "toml"]
 
-The formatter adds a trailing comma to a non-empty array that spans lines because it does not fit ``column_width``,
-whether the file wrote it on one line or several.
-It measures the full line, including the key, indentation, and any end-of-line comment.
+An array that does not fit ``column_width`` is written one member per line. The formatter measures the full line,
+including the key, indentation, and any end-of-line comment.
 
 .. fmt-example::
     :config: column_width=50 generate_python_version_classifiers=false
@@ -108,8 +107,11 @@ A member comment also retains multiline form:
 
     lint.ignore = [
       "E501", # too long
-      "E701",
+      "E701"
     ]
+
+Every non-empty array written over several lines ends with a trailing comma, whichever of these keeps it there, so
+adding a member changes one line.
 
 String Wrapping
 ~~~~~~~~~~~~~~~

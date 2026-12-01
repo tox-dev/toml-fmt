@@ -72,7 +72,7 @@ fn a_trailing_comma_keeps_an_array_open() {
 fn a_comment_keeps_an_array_open() {
     let written = lay_out("ignore = [\"E501\",  # too long\n\"E701\"]\n", 120);
 
-    assert_eq!(written, "ignore = [\n  \"E501\",  # too long\n  \"E701\"\n]\n");
+    assert_eq!(written, "ignore = [\n  \"E501\",  # too long\n  \"E701\",\n]\n");
 }
 
 #[test]
@@ -504,4 +504,87 @@ fn lay_out(source: &str, column_width: usize) -> String {
     }
     .apply(&mut document);
     document.to_string()
+}
+
+/// Whatever holds an array open, be it a comma, the width, or a comment in any slot the file can
+/// put one, every array written over lines closes its last member with a comma, and laying the
+/// result out again changes nothing.
+#[test]
+fn every_array_held_open_closes_its_last_member_with_a_comma() {
+    let kinds: [&[&str]; 5] = [
+        &["\"a\"", "\"b\"", "\"c\""],
+        &["1", "2", "3"],
+        &["{ k = 1 }", "{ k = 2 }"],
+        &["[ \"a\" ]", "[ \"b\", \"c\" ]", "[]"],
+        &["\"only\""],
+    ];
+    for members in kinds {
+        let (head, last) = members.split_at(members.len() - 1);
+        let last = last[0];
+        let lines = |end: &str| {
+            let mut out: Vec<String> = head.iter().map(|member| format!("  {member},")).collect();
+            out.push(format!("  {last}{end}"));
+            out.join("\n")
+        };
+        let mut sources = vec![
+            format!("[\n{}\n]", lines("")),
+            format!("[\n{}\n]", lines("  # last")),
+            format!("[\n{}\n]", lines(",  # last")),
+            format!("[\n{}\n  # end\n]", lines("")),
+            format!("[\n{}\n  # end\n]", lines(",")),
+            format!("[\n{}\n  # one\n\n  # two\n]", lines("  # same")),
+            format!("[  # open\n{}\n]", lines("")),
+            format!("[\n  # lead\n{}\n]", lines("")),
+            format!(
+                "[\n{}\n]",
+                lines("").replacen(&format!("  {last}"), &format!("  # above\n  {last}"), 1)
+            ),
+            format!("[ {last}  # tail\n]"),
+        ];
+        if let [first, rest @ ..] = head {
+            let rest: String = rest.iter().map(|member| format!("  {member},\n")).collect();
+            sources.push(format!("[\n  {first}  # a\n  ,  # b\n{rest}  {last}\n]"));
+            sources.push(format!("[\n  {first},\n\n{rest}  {last}  # x\n]"));
+        }
+        for source in sources {
+            for width in [120, 20] {
+                let source = format!("key = {source}\n");
+                let written = lay_out(&source, width);
+                assert_eq!(lay_out(&written, width), written, "not stable from\n{source}");
+                assert_eq!(comments(&written), comments(&source), "comments moved in\n{written}");
+                assert_eq!(
+                    toml::from_str::<toml::Table>(&written).expect("valid output"),
+                    toml::from_str::<toml::Table>(&source).expect("valid source"),
+                    "values changed in\n{written}"
+                );
+                let document = toml_doc::parse(&written).expect("valid output");
+                assert_commas(&document.root[0].key_value.value, &written);
+            }
+        }
+    }
+}
+
+fn comments(text: &str) -> Vec<&str> {
+    let mut found: Vec<&str> = text
+        .lines()
+        .filter_map(|line| line.split_once('#'))
+        .map(|(_, comment)| comment.trim())
+        .collect();
+    found.sort_unstable();
+    found
+}
+
+fn assert_commas(value: &toml_doc::Value<'_>, written: &str) {
+    let toml_doc::Value::Array(array) = value else {
+        return;
+    };
+    let text = array.to_string();
+    assert_eq!(
+        array.trailing_comma,
+        text.contains('\n') && !array.members.is_empty(),
+        "{text:?} in\n{written}"
+    );
+    for member in &array.members {
+        assert_commas(&member.item, written);
+    }
 }

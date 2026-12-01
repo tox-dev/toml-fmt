@@ -54,7 +54,7 @@ fn test_format_build_systems_join() {
       { name = "Hammer" },
       # empty table within the array
       {},
-      { name = "Nail" }
+      { name = "Nail" },
     ]
     "#);
 }
