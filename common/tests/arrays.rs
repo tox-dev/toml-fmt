@@ -209,6 +209,12 @@ fn a_dropped_member_hands_its_comments_to_what_follows() {
         dropped("a = [\n  \"keep\",\n  # above\n  \"drop\",\n  \"tail\",\n]\n"),
         "a = [\n  \"keep\",\n  # above\n  \"tail\",\n]\n"
     );
+    // what follows shares the comma's line, so the handed-on comment needs a line of its own ended
+    // for it, or it would swallow the member
+    assert_eq!(
+        dropped("a = [ \"keep\", \"drop\" # before the comma\n, \"tail\" ]\n"),
+        "a = [\n  \"keep\",\n  # before the comma\n  \"tail\",\n]\n"
+    );
 }
 
 #[test]
@@ -277,6 +283,10 @@ fn a_dropped_repeat_hands_the_note_on_its_line_to_the_member_it_repeats() {
         (
             "a = [\n  \"b\",\n  \"b\" # on second\n]\n",
             "a = [\n  \"b\",  # on second\n]\n",
+        ),
+        (
+            "a = [\n  \"b\",\n  1,\n  1, # not a string\n  \"b\", # repeat\n]\n",
+            "a = [\n  \"b\",  # repeat\n  1,\n  1,  # not a string\n]\n",
         ),
         (
             "a = [\n  \"b\", # first\n  \"c\",\n  \"b\", # second\n]\n",
