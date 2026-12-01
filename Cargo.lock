@@ -617,7 +617,7 @@ dependencies = [
 
 [[package]]
 name = "tox-toml-fmt"
-version = "1.12.3"
+version = "1.12.4"
 dependencies = [
  "common",
  "indoc",

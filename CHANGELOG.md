@@ -1075,6 +1075,21 @@
 
 ## tox-toml-fmt
 
+### 1.12.4 (2026-12-01)
+
+<a name="release-tox-toml-fmt-1-12-4"></a>
+
+<a name="release-tox-toml-fmt-1-12-4-fixed"></a>
+
+#### Fixed
+
+- Keep an empty line the file wrote between an array's comments, or between a comment and the member below it, so a
+  second run no longer drops the gap below a comment the first run moved onto its own line
+  ([#576](https://github.com/tox-dev/toml-fmt/pull/576)) by [@gaborbernat](https://github.com/gaborbernat).
+- Add a trailing comma to an array that a comment keeps multiline, so every non-empty array written over several lines
+  ends with one ([#574](https://github.com/tox-dev/toml-fmt/pull/574)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+
 ### 1.12.3 (2026-11-30)
 
 <a name="release-tox-toml-fmt-1-12-3"></a>
