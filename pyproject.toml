@@ -13,11 +13,11 @@ classifiers = [
 dependencies = []
 
 [dependency-groups]
-build = [ "cython>=3.3.1", "maturin>=1.16,<2", "setuptools>=84.2.1", "uv-build>=0.13.9,<0.14" ]
+build = [ "cython>=3.3.1", "maturin>=1.16,<2", "setuptools>=84.2.1", "uv-build>=0.13.10,<0.14" ]
 release-build = [
   "maturin>=1.16,<2",
-  "python-sbom>=0.3.1",
-  "uv-build>=0.13.9,<0.14",
+  "python-sbom>=0.5",
+  "uv-build>=0.13.10,<0.14",
 ]
 release-notes = [
   "release-creator>=4.1",
