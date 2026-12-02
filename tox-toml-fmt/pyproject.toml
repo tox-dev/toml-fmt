@@ -69,19 +69,19 @@ docs = [
   "pypandoc-binary>=1.17; python_version>='3.14'",
   "release-creator>=0.6.7; python_version>='3.15'",
   "sphinx>=9.1; python_version>='3.14'",
-  "sphinx-argparse-cli>=1.24.2; python_version>='3.14'",
+  "sphinx-argparse-cli>=1.24.4; python_version>='3.14'",
   "sphinx-autodoc-typehints>=3.13.8; python_version>='3.14'",
   "sphinx-copybutton>=0.5.2; python_version>='3.14'",
   "sphinx-inline-tabs>=2025.12.21.14; python_version>='3.14'",
   "sphinx-llm>=1.1",
 ]
 fix = [
-  "pre-commit-uv>=4.4.2",
+  "pre-commit-uv>=4.4.3",
 ]
 pkg-meta = [
   "check-wheel-contents>=0.6.3",
   "twine>=7",
-  "uv>=0.13.9",
+  "uv>=0.13.10",
 ]
 
 [tool.maturin]
