@@ -63,9 +63,9 @@ jobs:
       - name: 🔒 Make workspace lock usable without a cutoff
         run: uv lock
       - name: 🔒 Refresh release lock
-        uses: tox-dev/github-workflows/refresh-release-lock@6.8.5
+        uses: tox-dev/github-workflows/refresh-release-lock@6.8.9
       - name: 📦 Install locked release tools
-        uses: tox-dev/github-workflows/install-locked-tools@6.8.5
+        uses: tox-dev/github-workflows/install-locked-tools@6.8.9
         with:
           groups: release-prepare
           venv: ${{ runner.temp }}/release-tools
@@ -94,7 +94,7 @@ jobs:
     name: 🔀 Open Python dependencies PR
     needs: python
     if: needs.python.outputs.changed == 'true'
-    uses: tox-dev/github-workflows/.github/workflows/open-maintenance-pr.yaml@15c2457ffbf7454a2fd61eb51cade8f11f0c251c # 6.8.7
+    uses: tox-dev/github-workflows/.github/workflows/open-maintenance-pr.yaml@274e22ea0ef577fc2bd0d4b9a4ac0d96e21e049d # 6.8.9
     with:
       artifact-id: ${{ needs.python.outputs.artifact-id }}
       allowed-paths: |
