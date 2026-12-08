@@ -14,15 +14,15 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
         - 'dorny/paths-filter@v4.0.3'
-        - 'taiki-e/install-action@v2.90.8'
+        - 'taiki-e/install-action@v2.90.12'
     '.github/workflows/news.yaml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.0'
-        - 'tox-dev/github-workflows@6.8.5'
+        - 'tox-dev/github-workflows@6.8.9'
     '.github/workflows/pr-gate.yaml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.0'
-        - 'tox-dev/github-workflows@6.8.5'
+        - 'tox-dev/github-workflows@6.8.9'
     '.github/workflows/prepare-release.yaml': []
     '.github/workflows/pyproject_fmt_build.yaml':
         - 'actions-rust-lang/setup-rust-toolchain@v2.0.1'
@@ -40,7 +40,7 @@ workflows:
         - 'astral-sh/setup-uv@v10.4.0'
         - 'codecov/codecov-action@v7.1.1'
         - 'dorny/paths-filter@v4.0.3'
-        - 'taiki-e/install-action@v2.90.8'
+        - 'taiki-e/install-action@v2.90.12'
     '.github/workflows/python_versions.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
@@ -51,7 +51,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
         - 'dorny/paths-filter@v4.0.3'
-        - 'taiki-e/install-action@v2.90.8'
+        - 'taiki-e/install-action@v2.90.12'
     '.github/workflows/toml_fmt_common_build.yaml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.0'
@@ -62,7 +62,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'astral-sh/setup-uv@v10.4.0'
         - 'pypa/gh-action-pypi-publish@v1.14.3'
-        - 'tox-dev/github-workflows@6.8.5'
+        - 'tox-dev/github-workflows@6.8.9'
     '.github/workflows/toml_fmt_common_test.yaml':
         - 'actions-rust-lang/setup-rust-toolchain@v2.0.1'
         - 'actions/checkout@v7.0.1'
@@ -85,13 +85,13 @@ workflows:
         - 'astral-sh/setup-uv@v10.4.0'
         - 'codecov/codecov-action@v7.1.1'
         - 'dorny/paths-filter@v4.0.3'
-        - 'taiki-e/install-action@v2.90.8'
+        - 'taiki-e/install-action@v2.90.12'
     '.github/workflows/update_dependencies.yaml':
         - 'actions-rust-lang/setup-rust-toolchain@v2.0.1'
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'astral-sh/setup-uv@v10.4.0'
-        - 'tox-dev/github-workflows@6.8.5'
+        - 'tox-dev/github-workflows@6.8.9'
 dependencies:
     'actions-rust-lang/setup-rust-toolchain@v2.0.1':
         ref: 'v2.0.1'
@@ -174,9 +174,9 @@ dependencies:
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         owner_id: 580492
         repo_id: 298565987
-    'taiki-e/install-action@v2.90.8':
-        ref: 'v2.90.8'
-        commit: 'sha1-fe3acb53a98b62c772db35de75ce0e4595e7ca8c'
+    'taiki-e/install-action@v2.90.12':
+        ref: 'v2.90.12'
+        commit: 'sha1-43dc658ea8a4fa76c68a84c0acd17c34169b6e2a'
         owner_id: 43724913
         repo_id: 442947557
     'tox-dev/action-pre-commit-uv@v1.1.2':
@@ -187,8 +187,8 @@ dependencies:
         uses:
             - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
             - 'astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e'
-    'tox-dev/github-workflows@6.8.5':
-        ref: '6.8.5'
-        commit: 'sha1-b34c57a8a06e7b043c2ddd0b6b7a8a778d7aa8f7'
+    'tox-dev/github-workflows@6.8.9':
+        ref: '6.8.9'
+        commit: 'sha1-274e22ea0ef577fc2bd0d4b9a4ac0d96e21e049d'
         owner_id: 20345659
         repo_id: 1426182029
