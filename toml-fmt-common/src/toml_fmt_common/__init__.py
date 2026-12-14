@@ -8,10 +8,12 @@ __lazy_modules__ = [
     "difflib",
     "functools",
     "pathlib",
+    "string",
 ]
 
 import difflib
 import os
+import string
 import sys
 from abc import ABC, abstractmethod
 from argparse import (
@@ -592,6 +594,7 @@ def name_list_argument(  # ruff: ignore[non-empty-init-module]  # original publi
 
     :param value: the names as written on the command line or in a file.
     :returns: the names.
+    :raises ArgumentTypeError: for malformed quoted names or values other than a string or an array of strings.
     """
     if not isinstance(value, str):
         return list_argument(value)
@@ -599,13 +602,47 @@ def name_list_argument(  # ruff: ignore[non-empty-init-module]  # original publi
 
 
 def _read_name(name: str) -> str:  # ruff: ignore[non-empty-init-module]  # root implementation
-    if name[:1] not in {'"', "'"} or name == name[:1] or name[-1:] != name[:1]:
+    quote = name[:1]
+    if quote not in {'"', "'"}:
+        if '"' in name or "'" in name:
+            msg = f"invalid name: {name!r}, quote the whole name"
+            raise ArgumentTypeError(msg)
         return name
+    if name == quote or name[-1] != quote:
+        msg = f"invalid name: {name!r}, malformed quote"
+        raise ArgumentTypeError(msg)
     body = name[1:-1]
-    if name[0] == "'":
+    if any((character < " " and character != "\t") or character == "\x7f" for character in body):
+        msg = f"invalid name: {name!r}, unescaped control character"
+        raise ArgumentTypeError(msg)
+    if quote == "'":
+        if "'" in body:
+            msg = f"invalid name: {name!r}, unescaped quote"
+            raise ArgumentTypeError(msg)
         return body
     read: list[str] = []
-    rest = iter(range(len(body)))
+    at = 0
+    while at < len(body):
+        character = body[at]
+        if character == '"':
+            msg = f"invalid name: {name!r}, unescaped quote"
+            raise ArgumentTypeError(msg)
+        if character != "\\":
+            read.append(character)
+            at += 1
+            continue
+        decoded, at = _read_escape(body, at, name)
+        read.append(decoded)
+    return "".join(read)
+
+
+def _read_escape(  # ruff: ignore[non-empty-init-module]  # root implementation
+    body: str, at: int, name: str
+) -> tuple[str, int]:
+    if at + 1 >= len(body):
+        msg = f"invalid name: {name!r}, unterminated escape"
+        raise ArgumentTypeError(msg)
+    escape = body[at + 1]
     escapes: Mapping[str, str] = {
         "b": "\b",
         "e": "\x1b",
@@ -616,25 +653,23 @@ def _read_name(name: str) -> str:  # ruff: ignore[non-empty-init-module]  # root
         '"': '"',
         "\\": "\\",
     }
-    for at in rest:
-        if body[at] != "\\":
-            read.append(body[at])
-            continue
-        escape = body[at + 1]
-        if escape in {"u", "U"}:
-            width = 4 if escape == "u" else 8
-            read.append(chr(int(body[at + 2 : at + 2 + width], 16)))
-            for _ in range(width + 1):
-                next(rest, None)
-            continue
-        if escape == "x":
-            read.append(chr(int(body[at + 2 : at + 4], 16)))
-            for _ in range(3):
-                next(rest, None)
-            continue
-        read.append(escapes[escape])
-        next(rest, None)
-    return "".join(read)
+    if escape in escapes:
+        return escapes[escape], at + 2
+    hex_widths: Mapping[str, int] = {"x": 2, "u": 4, "U": 8}
+    if escape not in hex_widths:
+        msg = f"invalid name: {name!r}, unknown escape"
+        raise ArgumentTypeError(msg)
+    width = hex_widths[escape]
+    digits = body[at + 2 : at + 2 + width]
+    if len(digits) != width or any(ch not in string.hexdigits for ch in digits):
+        msg = f"invalid name: {name!r}, expected {width} hex digits after '\\{escape}'"
+        raise ArgumentTypeError(msg)
+    code = int(digits, 16)
+    surrogate_start, surrogate_end = 0xD800, 0xDFFF
+    if surrogate_start <= code <= surrogate_end or code > sys.maxunicode:
+        msg = f"invalid name: {name!r}, invalid Unicode scalar value '\\{escape}{digits}'"
+        raise ArgumentTypeError(msg)
+    return chr(code), at + 2 + width
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)  # ruff: ignore[non-empty-init-module]  # root implementation
