@@ -2,6 +2,10 @@
 
 ## pyproject-fmt
 
+### 2.31.5 (2026-12-14)
+
+<a name="release-pyproject-fmt-2-31-5"></a>
+
 ### 2.31.4 (2026-12-01)
 
 <a name="release-pyproject-fmt-2-31-4"></a>
