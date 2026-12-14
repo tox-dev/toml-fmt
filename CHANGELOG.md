@@ -1079,6 +1079,25 @@
 
 ## tox-toml-fmt
 
+### 1.13.0 (2026-12-14)
+
+<a name="release-tox-toml-fmt-1-13-0"></a>
+
+<a name="release-tox-toml-fmt-1-13-0-changes"></a>
+
+#### Changes
+
+- Quote the entire environment name in `--pin-env` if it contains a quote. Malformed quotes and escapes now produce an
+  argument error. For example, `"a\q"` used to raise a `KeyError` ([#581](https://github.com/tox-dev/toml-fmt/pull/581))
+  by [@cosmoh8sgrass](https://github.com/cosmoh8sgrass) and [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-tox-toml-fmt-1-13-0-new-contributors"></a>
+
+#### New Contributors
+
+- [@cosmoh8sgrass](https://github.com/cosmoh8sgrass) made their first contribution in
+  [#581](https://github.com/tox-dev/toml-fmt/pull/581)
+
 ### 1.12.4 (2026-12-01)
 
 <a name="release-tox-toml-fmt-1-12-4"></a>
