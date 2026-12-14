@@ -5,6 +5,11 @@ tox-toml-fmt
 results stable across projects. See the
 `release history <https://github.com/tox-dev/toml-fmt/releases?q=tox-toml-fmt>`_ for version changes.
 
+For a standalone ``tox.toml``, run ``tox-toml-fmt tox.toml``. If you configure tox under ``[tool.tox]`` in
+``pyproject.toml``, run ``pyproject-fmt pyproject.toml``.
+`pyproject-fmt <https://pyproject-fmt.readthedocs.io/>`_ formats the whole file and applies the same tox rules to
+``[tool.tox]``.
+
 Install
 -------
 
