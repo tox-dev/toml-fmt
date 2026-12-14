@@ -1665,7 +1665,7 @@ dev = [
 docs = [
     { name = "furo", marker = "python_full_version >= '3.14'", specifier = ">=2025.12.19" },
     { name = "pypandoc-binary", marker = "python_full_version >= '3.14'", specifier = ">=1.17" },
-    { name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=0.6.7" },
+    { name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=4.4.1" },
     { name = "sphinx", marker = "python_full_version >= '3.14'", specifier = ">=9.1" },
     { name = "sphinx-argparse-cli", marker = "python_full_version >= '3.14'", specifier = ">=1.24.4" },
     { name = "sphinx-autodoc-typehints", marker = "python_full_version >= '3.14'", specifier = ">=3.13.8" },
@@ -1868,7 +1868,7 @@ wheels = [
 
 [[package]]
 name = "release-creator"
-version = "4.4.0"
+version = "4.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docutils", version = "0.23.1", source = { registry = "https://pypi.org/simple" } },
@@ -1878,9 +1878,9 @@ dependencies = [
     { name = "packaging" },
     { name = "towncrier" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d8/cf/8f376cc925c26fa5434d327ba03f4ed709b80d2077edda865fc3b2fe1940/release_creator-4.4.0.tar.gz", hash = "sha256:263d518ddee6371fa13d25bd07f7b5af0fa7a6e421b16f1e8143b0a9443bc84d", size = 171450, upload-time = "2026-11-02T21:44:48.475Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/05/7e/98525ede3921ee8e97b9f458c446350ac2e48b618b52713fce357e9d24c5/release_creator-4.4.1.tar.gz", hash = "sha256:6a58437cf2a452c8ef6bf8d795195f9b87ece2a07eb4bc57fc33a6d4381dfd19", size = 171879, upload-time = "2026-12-14T03:32:40.426Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/29/6f2a3158b082b3bf8a94eb93662d80b4db4212abea0fc1fae07ac9a043da/release_creator-4.4.0-py3-none-any.whl", hash = "sha256:560ed208cca0dc53bc227878e5596e3e26e44fa277658c5d0dc662901d95f8cb", size = 54784, upload-time = "2026-11-02T21:44:47.195Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/38/e6260b501314adf8d7ea3890aa3afaec042dbdd8eee0ded55cfc227f66cd/release_creator-4.4.1-py3-none-any.whl", hash = "sha256:b318faa4d44dda519b410b55f264efb2184132a07a0db4f8c74532b214531f22", size = 54788, upload-time = "2026-12-14T03:32:39.031Z" },
 ]
 
 [[package]]
@@ -2352,10 +2352,10 @@ release-build = [
     { name = "python-sbom", marker = "python_full_version >= '3.15'", specifier = ">=0.5" },
     { name = "uv-build", marker = "python_full_version >= '3.15'", specifier = ">=0.13.11,<0.14" },
 ]
-release-notes = [{ name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=4.1" }]
+release-notes = [{ name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=4.4.1" }]
 release-prepare = [
     { name = "prek", marker = "python_full_version >= '3.15'", specifier = ">=0.6" },
-    { name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=4.1" },
+    { name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=4.4.1" },
 ]
 
 [[package]]
@@ -2441,7 +2441,7 @@ dev = [
 docs = [
     { name = "furo", marker = "python_full_version >= '3.14'", specifier = ">=2025.12.19" },
     { name = "pypandoc-binary", marker = "python_full_version >= '3.14'", specifier = ">=1.17" },
-    { name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=0.6.7" },
+    { name = "release-creator", marker = "python_full_version >= '3.15'", specifier = ">=4.4.1" },
     { name = "sphinx", marker = "python_full_version >= '3.14'", specifier = ">=9.1" },
     { name = "sphinx-argparse-cli", marker = "python_full_version >= '3.14'", specifier = ">=1.24.4" },
     { name = "sphinx-autodoc-typehints", marker = "python_full_version >= '3.14'", specifier = ">=3.13.8" },
