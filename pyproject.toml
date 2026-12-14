@@ -20,11 +20,11 @@ release-build = [
   "uv-build>=0.13.11,<0.14",
 ]
 release-notes = [
-  "release-creator>=4.1",
+  "release-creator>=4.4.1",
 ]
 release-prepare = [
   "prek>=0.6",
-  "release-creator>=4.1",
+  "release-creator>=4.4.1",
 ]
 
 [tool.uv]
@@ -109,6 +109,8 @@ decision-order = "stable"
 matrix.python = ">=3.15,<3.16"
 # the wheel jobs write the SBOM on their own runners, so release-build installs on each of them
 matrix.platforms = [ "linux_x86_64", "macos_arm64", "windows_amd64", "windows_arm64" ]
+# expires 2026-12-29
+packages.release-creator.uploaded-prior-to = 2026-12-14T03:33:00Z
 
 [tool.simplint]
 docstring-style = "rst"
