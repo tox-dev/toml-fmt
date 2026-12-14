@@ -594,7 +594,7 @@ def name_list_argument(  # ruff: ignore[non-empty-init-module]  # original publi
 
     :param value: the names as written on the command line or in a file.
     :returns: the names.
-    :raises ArgumentTypeError: when the value is not a valid list of names or holds a malformed quoted name.
+    :raises ArgumentTypeError: for malformed quoted names or values other than a string or an array of strings.
     """
     if not isinstance(value, str):
         return list_argument(value)
@@ -604,11 +604,17 @@ def name_list_argument(  # ruff: ignore[non-empty-init-module]  # original publi
 def _read_name(name: str) -> str:  # ruff: ignore[non-empty-init-module]  # root implementation
     quote = name[:1]
     if quote not in {'"', "'"}:
+        if '"' in name or "'" in name:
+            msg = f"invalid name: {name!r}, quote the whole name"
+            raise ArgumentTypeError(msg)
         return name
     if name == quote or name[-1] != quote:
         msg = f"invalid name: {name!r}, malformed quote"
         raise ArgumentTypeError(msg)
     body = name[1:-1]
+    if any((character < " " and character != "\t") or character == "\x7f" for character in body):
+        msg = f"invalid name: {name!r}, unescaped control character"
+        raise ArgumentTypeError(msg)
     if quote == "'":
         if "'" in body:
             msg = f"invalid name: {name!r}, unescaped quote"
@@ -651,7 +657,7 @@ def _read_escape(  # ruff: ignore[non-empty-init-module]  # root implementation
         return escapes[escape], at + 2
     hex_widths: Mapping[str, int] = {"x": 2, "u": 4, "U": 8}
     if escape not in hex_widths:
-        msg = f"invalid name: {name!r}, unknown escape '\\{escape}'"
+        msg = f"invalid name: {name!r}, unknown escape"
         raise ArgumentTypeError(msg)
     width = hex_widths[escape]
     digits = body[at + 2 : at + 2 + width]
@@ -659,8 +665,8 @@ def _read_escape(  # ruff: ignore[non-empty-init-module]  # root implementation
         msg = f"invalid name: {name!r}, expected {width} hex digits after '\\{escape}'"
         raise ArgumentTypeError(msg)
     code = int(digits, 16)
-    surrogate_start, surrogate_end, unicode_max = 0xD800, 0xDFFF, 0x10FFFF
-    if surrogate_start <= code <= surrogate_end or code > unicode_max:
+    surrogate_start, surrogate_end = 0xD800, 0xDFFF
+    if surrogate_start <= code <= surrogate_end or code > sys.maxunicode:
         msg = f"invalid name: {name!r}, invalid Unicode scalar value '\\{escape}{digits}'"
         raise ArgumentTypeError(msg)
     return chr(code), at + 2 + width

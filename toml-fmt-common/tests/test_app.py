@@ -750,6 +750,9 @@ def test_a_list_entry_written_as_a_number_names_nothing() -> None:
         pytest.param(r'"\uD7FF\uE000\U0010FFFF"', ["\ud7ff\ue000\U0010ffff"], id="unicode-scalar-boundaries"),
         pytest.param(r'"\\u0041"', [r"\u0041"], id="escaped-backslash-before-u"),
         pytest.param('"", a', ["a"], id="empty-quoted-name-ignored"),
+        pytest.param('"a\tb"', ["a\tb"], id="literal-tab"),
+        pytest.param('"it\'s", fix', ["it's", "fix"], id="quoted-apostrophe"),
+        pytest.param(["it's", "fix"], ["it's", "fix"], id="apostrophe-in-array"),
         pytest.param(["already", "read"], ["already", "read"], id="a-list-the-file-wrote"),
     ],
 )
@@ -762,6 +765,8 @@ def test_a_name_list_reads_one_name_per_entry(written: str | list[str], expected
     [
         pytest.param('"', "malformed quote", id="lone-double-quote"),
         pytest.param("'", "malformed quote", id="lone-single-quote"),
+        pytest.param('fix",type', "quote the whole name", id="double-quote-before-comma"),
+        pytest.param("fix',type", "quote the whole name", id="single-quote-before-comma"),
         pytest.param('"a,b', "malformed quote", id="unclosed-double-quote"),
         pytest.param("'a,b", "malformed quote", id="unclosed-single-quote"),
         pytest.param('"a,b"c', "malformed quote", id="trailing-after-closing-quote"),
@@ -769,12 +774,15 @@ def test_a_name_list_reads_one_name_per_entry(written: str | list[str], expected
         pytest.param("'a'b'", "unescaped quote", id="unescaped-single-quote"),
         pytest.param(r'"a\"', "unterminated escape", id="trailing-backslash"),
         pytest.param(r'"a\\\"', "unterminated escape", id="triple-trailing-backslash"),
-        pytest.param(r'"a\q"', r"unknown escape '\\q'", id="unknown-escape"),
+        pytest.param(r'"a\q"', "unknown escape", id="unknown-escape"),
+        pytest.param('"a\nb"', "unescaped control character", id="newline-in-basic-name"),
+        pytest.param("'a\x7fb'", "unescaped control character", id="delete-in-literal-name"),
         pytest.param(r'"\x4"', "expected 2 hex digits", id="truncated-hex-2"),
         pytest.param(r'"\u41"', "expected 4 hex digits", id="truncated-hex-4"),
         pytest.param(r'"\U0041"', "expected 8 hex digits", id="truncated-hex-8"),
         pytest.param(r'"\u00_1"', "expected 4 hex digits", id="underscore-in-hex"),
         pytest.param(r'"\u+041"', "expected 4 hex digits", id="plus-sign-in-hex"),
+        pytest.param('"\\u\uff10\uff10\uff14\uff11"', "expected 4 hex digits", id="fullwidth-digits"),
         pytest.param(r'"\uZZZZ"', "expected 4 hex digits", id="non-hex-digits"),
         pytest.param(r'"\uD800"', "invalid Unicode scalar value", id="high-surrogate"),
         pytest.param(r'"\U0000DFFF"', "invalid Unicode scalar value", id="low-surrogate"),
@@ -795,20 +803,16 @@ def test_a_name_list_rejects_malformed_quoted_names(written: str, match: str) ->
     ],
 )
 def test_cli_reports_malformed_name_list_as_usage_error(
-    tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
     bad_value: str,
 ) -> None:
-    dumb = tmp_path / "dumb.toml"
-    dumb.write_text("")
-
     with pytest.raises(SystemExit) as exc:
-        run(_NamedDumb(), ["E", "--names", bad_value, str(dumb)])
+        run(_NamedDumb(), ["E", "--names", bad_value, "-"])
 
     assert exc.value.code == 2
     out, err = capsys.readouterr()
     assert not out
-    assert "argument --names:" in err
+    assert f"argument --names: invalid name: {bad_value!r}" in err
 
 
 class _NamedDumb(Dumb):

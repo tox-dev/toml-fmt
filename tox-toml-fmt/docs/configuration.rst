@@ -28,6 +28,9 @@ comma keeps an array multiline regardless of its width. ``indent`` controls cont
 ``pin_envs`` writes named environments before the version-based order used for the rest of ``env_list`` and
 ``[env.NAME]`` tables.
 
+With ``--pin-env``, quote the whole name if it contains a comma or a quote, as in ``--pin-env '"a,b",fix'``.
+The formatter rejects malformed TOML quotes and escapes before it reads the file.
+
 Shared settings
 ---------------
 
