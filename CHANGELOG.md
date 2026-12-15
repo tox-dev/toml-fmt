@@ -2,6 +2,18 @@
 
 ## pyproject-fmt
 
+### 2.31.6 (2026-12-15)
+
+<a name="release-pyproject-fmt-2-31-6"></a>
+
+<a name="release-pyproject-fmt-2-31-6-packaging"></a>
+
+#### Packaging
+
+- Wheels built from source now include a [PEP 770](https://peps.python.org/pep-0770/) software bill of materials for
+  Python alongside the Rust crate inventory ([#584](https://github.com/tox-dev/toml-fmt/pull/584)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+
 ### 2.31.5 (2026-12-14)
 
 <a name="release-pyproject-fmt-2-31-5"></a>
