@@ -1091,6 +1091,25 @@
 
 ## tox-toml-fmt
 
+### 1.13.1 (2026-12-15)
+
+<a name="release-tox-toml-fmt-1-13-1"></a>
+
+<a name="release-tox-toml-fmt-1-13-1-documentation"></a>
+
+#### Documentation
+
+- Explain which formatter to run for `tox.toml` and for `[tool.tox]` in `pyproject.toml`
+  ([#583](https://github.com/tox-dev/toml-fmt/pull/583)) by [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-tox-toml-fmt-1-13-1-packaging"></a>
+
+#### Packaging
+
+- Wheels built from source now include a [PEP 770](https://peps.python.org/pep-0770/) software bill of materials for
+  Python alongside the Rust crate inventory ([#584](https://github.com/tox-dev/toml-fmt/pull/584)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+
 ### 1.13.0 (2026-12-14)
 
 <a name="release-tox-toml-fmt-1-13-0"></a>
