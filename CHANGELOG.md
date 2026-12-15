@@ -1721,6 +1721,49 @@
 
 ## toml-fmt-common
 
+### 1.4.0 (2026-12-15)
+
+<a name="release-toml-fmt-common-1-4-0"></a>
+
+<a name="release-toml-fmt-common-1-4-0-changes"></a>
+
+#### Changes
+
+- Reject malformed quotes and escapes in `name_list_argument` with `ArgumentTypeError`. Enclose names containing quotes
+  in TOML strings when passing a comma-separated list ([#581](https://github.com/tox-dev/toml-fmt/pull/581)) by
+  [@cosmoh8sgrass](https://github.com/cosmoh8sgrass) and [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-toml-fmt-common-1-4-0-fixed"></a>
+
+#### Fixed
+
+- Keep diff colors enabled when `NO_COLOR` is set to an empty string, as specified by the NO_COLOR convention
+  ([#503](https://github.com/tox-dev/toml-fmt/pull/503)) by [@zombieli](https://github.com/zombieli) and
+  [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-toml-fmt-common-1-4-0-performance"></a>
+
+#### Performance
+
+- Defer package metadata lookup until `--version` is requested ([#555](https://github.com/tox-dev/toml-fmt/pull/555)) by
+  [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-toml-fmt-common-1-4-0-packaging"></a>
+
+#### Packaging
+
+- Wheels now include a [PEP 770](https://peps.python.org/pep-0770/) software bill of materials
+  ([#584](https://github.com/tox-dev/toml-fmt/pull/584)) by [@gaborbernat](https://github.com/gaborbernat).
+
+<a name="release-toml-fmt-common-1-4-0-new-contributors"></a>
+
+#### New Contributors
+
+- [@zombieli](https://github.com/zombieli) made their first contribution in
+  [#503](https://github.com/tox-dev/toml-fmt/pull/503)
+- [@cosmoh8sgrass](https://github.com/cosmoh8sgrass) made their first contribution in
+  [#581](https://github.com/tox-dev/toml-fmt/pull/581)
+
 ### 1.3.5 (2026-05-29)
 
 <a name="release-toml-fmt-common-1-3-5"></a>
