@@ -44,8 +44,10 @@ jobs:
       cargo-set-version: ${{ inputs.package != 'toml-fmt-common' }}
       cargo-set-version-args: -p {package}
       assemble-command: |
+        set -euo pipefail
         if [[ "$PACKAGE" == toml-fmt-common ]]; then
-          uv version --package toml-fmt-common "$VERSION" --no-sync
+          # Both formatters can trigger the same Rust toolchain download while uv refreshes the workspace lock.
+          UV_CONCURRENT_BUILDS=1 uv version --package toml-fmt-common "$VERSION" --no-sync
         else
           uv run --project "$PACKAGE" python tasks/generate_readme.py "$PACKAGE"
         fi

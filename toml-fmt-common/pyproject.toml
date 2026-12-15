@@ -4,7 +4,7 @@ requires = [ "python-sbom-backend>=0.1", "uv-build<0.14,>=0.13.11" ]
 
 [project]
 name = "toml-fmt-common"
-version = "1.3.5"
+version = "1.4.1"
 description = "Shared CLI support for TOML formatters"
 readme = "README.md"
 keywords = [

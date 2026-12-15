@@ -38,9 +38,15 @@ jobs:
           version: latest-known
           python-version: '3.15'
           enable-cache: false
-      - name: ⚙️ Read package version
+      - name: ⚙️ Check package version against the tag
         id: version
-        run: printf 'version=%s\n' "$(uv version --package toml-fmt-common --short)" >>"$GITHUB_OUTPUT"
+        run: |
+          version=$(uv version --package toml-fmt-common --short)
+          if [[ "$GITHUB_REF_NAME" != "toml-fmt-common/$version" ]]; then
+            echo "::error::Package version $version does not match $GITHUB_REF_NAME"
+            exit 1
+          fi
+          printf 'version=%s\n' "$version" >>"$GITHUB_OUTPUT"
       - name: 📦 Export locked build constraints
         id: constraints
         uses: tox-dev/github-workflows/export-build-constraints@6.9.0
