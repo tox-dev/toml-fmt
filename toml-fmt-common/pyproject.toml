@@ -1,6 +1,6 @@
 [build-system]
-build-backend = "uv_build"
-requires = [ "uv-build<0.14,>=0.13.11" ]
+build-backend = "python_sbom_backend:uv"
+requires = [ "python-sbom-backend>=0.1", "uv-build<0.14,>=0.13.11" ]
 
 [project]
 name = "toml-fmt-common"
@@ -90,3 +90,7 @@ paths.source = [
 report.fail_under = 100
 html.show_contexts = true
 html.skip_covered = false
+
+[tool.python-sbom]
+repository = "https://github.com/tox-dev/toml-fmt"
+supplier = { name = "tox-dev", url = [ "https://github.com/tox-dev" ] }

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time as time_module
+from importlib import import_module
 from io import BytesIO
 from pathlib import Path
 from runpy import run_path
@@ -234,3 +235,20 @@ def test_vendor_into_sdist_rebuild_is_byte_identical(
     second.mkdir()
     second_sdist = second / backend.build_sdist(str(second), None)
     assert first_sdist.read_bytes() == second_sdist.read_bytes()
+
+
+def test_build_requirements_without_cargo(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(_BACKEND.parent))
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.delenv("MATURIN_NO_INSTALL_RUST", raising=False)
+    monkeypatch.delenv("PYTHON_SBOM_DISABLE", raising=False)
+    backend = import_module("build_backend")
+    assert (
+        backend.SBOM.get_requires_for_build_wheel(),
+        backend.SBOM.get_requires_for_build_sdist(),
+        backend.SBOM.get_requires_for_build_editable(),
+    ) == (
+        [*backend.get_requires_for_build_wheel(), "python-sbom>=0.6"],
+        [*backend.get_requires_for_build_sdist(), "python-sbom>=0.6"],
+        backend.get_requires_for_build_editable(),
+    )

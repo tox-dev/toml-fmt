@@ -1,7 +1,8 @@
 [build-system]
-build-backend = "build_backend"
+build-backend = "build_backend:SBOM"
 requires = [
   "maturin>=1.16",
+  "python-sbom-backend>=0.1.1",
 ]
 backend-path = [ "." ]
 
@@ -57,6 +58,7 @@ test = [
   "pytest>=9.2",
   "pytest-cov>=7.1",
   "pytest-mock>=3.17",
+  "python-sbom-backend>=0.1.1",
 ]
 type = [
   "mypy==2.4.1",
@@ -132,4 +134,5 @@ html.show_contexts = true
 html.skip_covered = false
 
 [tool.python-sbom]
+repository = "https://github.com/tox-dev/toml-fmt"
 supplier = { name = "tox-dev", url = [ "https://github.com/tox-dev" ] }
