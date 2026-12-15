@@ -132,7 +132,7 @@ sha256 = "08633ce67a7bf227823a363043f0b0e7b6d731e473276349f3a44f5cba39b0e4"
 [[packages]]
 name = "installer"
 version = "1.1.0"
-marker = "\"release-build\" in dependency_groups"
+marker = "\"build\" in dependency_groups or \"release-build\" in dependency_groups"
 requires-python = ">=3.10"
 index = "https://pypi.org/simple/"
 
@@ -429,7 +429,7 @@ sha256 = "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
 [[packages]]
 name = "packageurl-python"
 version = "0.17.6"
-marker = "\"release-build\" in dependency_groups"
+marker = "\"build\" in dependency_groups or \"release-build\" in dependency_groups"
 requires-python = ">=3.8"
 index = "https://pypi.org/simple/"
 
@@ -454,7 +454,7 @@ sha256 = "31a85c2717bc41dd818f3c62908685ff9eebcb68588213745b14a6ee9e7df7c9"
 [[packages]]
 name = "packaging"
 version = "26.4"
-marker = "\"release-build\" in dependency_groups or \"release-notes\" in dependency_groups or \"release-prepare\" in dependency_groups"
+marker = "\"build\" in dependency_groups or \"release-build\" in dependency_groups or \"release-notes\" in dependency_groups or \"release-prepare\" in dependency_groups"
 requires-python = ">=3.10"
 index = "https://pypi.org/simple/"
 
@@ -530,8 +530,8 @@ sha256 = "9c9aebbcae8255634bd3b1089741fc373c7f2c0830615877c3b477a971d5dbd8"
 
 [[packages]]
 name = "python-sbom"
-version = "0.5.0"
-marker = "\"release-build\" in dependency_groups"
+version = "0.6.0"
+marker = "\"build\" in dependency_groups or \"release-build\" in dependency_groups"
 requires-python = ">=3.11"
 dependencies = [
     { name = "installer" },
@@ -542,22 +542,47 @@ dependencies = [
 index = "https://pypi.org/simple/"
 
 [packages.sdist]
-name = "python_sbom-0.5.0.tar.gz"
-upload-time = 2026-11-19T16:43:53.105008+00:00
-url = "https://files.pythonhosted.org/packages/eb/2a/c65b33d002f4cb910afbe3a9cae6fb12cdf348fe62fe48c2b746401b079f/python_sbom-0.5.0.tar.gz"
-size = 296004
+name = "python_sbom-0.6.0.tar.gz"
+upload-time = 2026-12-14T23:04:05.792011+00:00
+url = "https://files.pythonhosted.org/packages/d0/c2/50ded9494732353e12beb1a7ad8d6118f489fb4dc2d2c54d1fcad6ca6a30/python_sbom-0.6.0.tar.gz"
+size = 302536
 
 [packages.sdist.hashes]
-sha256 = "fc7b2c46fa40f52e587ac59cada775e83dcac231fafa90b7a71c3554527ddfb6"
+sha256 = "421c17401046b3eeafb5b46cdac1ff3b5d56664ea63fb2b0155977fe11c54898"
 
 [[packages.wheels]]
-name = "python_sbom-0.5.0-py3-none-any.whl"
-upload-time = 2026-11-19T16:43:51.593001+00:00
-url = "https://files.pythonhosted.org/packages/76/14/fe9bb28561fdf76f3385446814e28683be7dce32ae1d2fe525a2d370a75d/python_sbom-0.5.0-py3-none-any.whl"
-size = 211221
+name = "python_sbom-0.6.0-py3-none-any.whl"
+upload-time = 2026-12-14T23:04:04.359748+00:00
+url = "https://files.pythonhosted.org/packages/0b/4a/60df1a61f6ceb6b320a292034464282ec0ba998c3e9d1a8f6bce6d9f9479/python_sbom-0.6.0-py3-none-any.whl"
+size = 212123
 
 [packages.wheels.hashes]
-sha256 = "9d9e2075dd8d4ddcc60b52cd58551ec44239a939520bdee5be9f8f715cbae282"
+sha256 = "db79ba585768e1b996b43d15b7fcd635b570a44cc811a53089535f31a46facd7"
+
+[[packages]]
+name = "python-sbom-backend"
+version = "0.1.1"
+marker = "\"build\" in dependency_groups or \"release-build\" in dependency_groups"
+requires-python = ">=3.9"
+index = "https://pypi.org/simple/"
+
+[packages.sdist]
+name = "python_sbom_backend-0.1.1.tar.gz"
+upload-time = 2026-12-15T00:19:03.893320+00:00
+url = "https://files.pythonhosted.org/packages/26/6c/794735b6d6026328600ac697b27d9a49ac7b7682f01d1169e5b562d3e863/python_sbom_backend-0.1.1.tar.gz"
+size = 4483
+
+[packages.sdist.hashes]
+sha256 = "d25108fe223a90102d039c10712698ce768edda94432db2d1dbf0f4e140bec49"
+
+[[packages.wheels]]
+name = "python_sbom_backend-0.1.1-py3-none-any.whl"
+upload-time = 2026-12-15T00:19:02.973461+00:00
+url = "https://files.pythonhosted.org/packages/15/17/c55982f2bf0a97e1370277f631cc2fbc333c66ab247ce127e7a60fca0c4c/python_sbom_backend-0.1.1-py3-none-any.whl"
+size = 5170
+
+[packages.wheels.hashes]
+sha256 = "59f65df170b6bf9666db937af682f0815f20ca5df6fd498af92b5bdf62871599"
 
 [[packages]]
 name = "release-creator"
@@ -762,7 +787,7 @@ sha256 = "ef205150ff317032d633de2d8ca26d03dc8d5ba6a00294f6acfd1d0cfe1365d6"
 [[packages]]
 name = "zipremove"
 version = "0.10.0"
-marker = "\"release-build\" in dependency_groups"
+marker = "\"build\" in dependency_groups or \"release-build\" in dependency_groups"
 requires-python = "~=3.7"
 index = "https://pypi.org/simple/"
 
@@ -793,8 +818,6 @@ command-line = [
     "--all-groups",
     "--all-extras",
     "--no-cache",
-    "--upgrade-package",
-    "release-creator",
 ]
 input-path = "pyproject.toml"
 mode = "universal"
@@ -808,6 +831,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "07d63b178cded28059e8305a01bef81a0c71ba58f2958ac2778103a56c2f2618"
-selection-inputs-sha256 = "76611661bef122a13d9ac22a8239e67dd6ec5c3a1b9757c2595ed34d03f45843"
-contents-sha256 = "dd4afa93eb01b75f901e82bffabc0955b4daf9e8ce95bd66c4d7c9820ae9797b"
+all-inputs-sha256 = "c6431c063eb2cedad3ded8ba40f8d3e8f3bf0c2dee691023b7b5230a79ef9609"
+selection-inputs-sha256 = "b1dd5e755ac3d8e15145be82cfc8336f31f9d822e4c7fa7e66dc64188243ee89"
+contents-sha256 = "3f95819a8294e8aca3f9141e7e93b4badfd0f015c8a925cc8ea63ffb1e2f5182"

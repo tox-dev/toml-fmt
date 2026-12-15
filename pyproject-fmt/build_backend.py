@@ -7,7 +7,7 @@ Published consumers resolve new toml-fmt-common releases, so each artifact carri
 
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["maturin>=1.13.3"]
+# dependencies = ["maturin>=1.16", "python-sbom-backend>=0.1.1"]
 # ///
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING, Final, TypeAlias
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import maturin
+from python_sbom_backend import Backend
 
 if TYPE_CHECKING:  # simplint: ignore[duplicate-code]  # standalone PEP 517 backend
     from collections.abc import Callable, Iterator, Mapping
@@ -218,11 +219,14 @@ def _common_sources() -> Iterator[tuple[str, bytes]]:
             yield file.relative_to(source.parent).as_posix(), file.read_bytes()
 
 
+SBOM: Final[Backend] = Backend(__name__)
+
 if __name__ == "__main__":
     _main()
 
 
 __all__ = [
+    "SBOM",
     "build_editable",
     "build_sdist",
     "build_wheel",

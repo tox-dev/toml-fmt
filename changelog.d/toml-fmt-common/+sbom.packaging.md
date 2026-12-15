@@ -1,0 +1,1 @@
+Wheels now include a [PEP 770](https://peps.python.org/pep-0770/) software bill of materials.

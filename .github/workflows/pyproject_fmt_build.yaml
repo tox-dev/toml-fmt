@@ -85,9 +85,9 @@ jobs:
       # the environment it runs in, which holds the locked maturin the wheels were built with
       post-build-command: |
         set -euo pipefail
-        uv run --no-project pyproject-fmt/build_backend.py dist
         uv venv --python 3.15 "$RUNNER_TEMP/sbom"
         uv pip sync --preview-features pylock --python "$RUNNER_TEMP/sbom" --group release-build pylock.toml
+        uv run --no-project --python "$RUNNER_TEMP/sbom" python pyproject-fmt/build_backend.py dist
         uv run --no-project --python "$RUNNER_TEMP/sbom" python-sbom embed --root pyproject-fmt dist/*.whl
     permissions:
       contents: read
