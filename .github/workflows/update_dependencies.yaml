@@ -53,12 +53,13 @@ jobs:
           EXPEDITE: ${{ inputs.exclude-newer-package }}
         run: |
           set -euo pipefail
+          cutoffs=$(python3 tasks/workspace_cutoffs.py)
           expedite=()
           while IFS= read -r line; do
             if [[ -n "$line" ]]; then
               expedite+=(--exclude-newer-package "$line")
             fi
-          done <<<"$EXPEDITE"
+          done <<<"$cutoffs"
           uv lock --upgrade "${expedite[@]}"
       - name: 🔒 Make workspace lock usable without a cutoff
         run: uv lock
