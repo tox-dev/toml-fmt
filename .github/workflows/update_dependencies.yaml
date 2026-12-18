@@ -106,7 +106,7 @@ jobs:
     name: 🔀 Open Python dependencies PR
     needs: python
     if: needs.python.outputs.changed == 'true'
-    uses: tox-dev/github-workflows/.github/workflows/open-maintenance-pr.yaml@48959d5ad4d1f2e9353df7992978fa04948108da # PR 96
+    uses: tox-dev/github-workflows/.github/workflows/open-maintenance-pr.yaml@b9f1edf8ded87a4b7cf02bf504b23b3deac0309f # PR 96
     with:
       dependabot-group: dependencies
       artifact-id: ${{ needs.python.outputs.artifact-id }}
