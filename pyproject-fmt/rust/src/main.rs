@@ -26,6 +26,7 @@ mod coverage;
 mod deptry;
 mod djlint;
 mod docformatter;
+mod dynamic_metadata;
 mod global;
 mod hatch;
 mod interrogate;
@@ -231,6 +232,7 @@ fn format_core(document: &mut Document<'_>, opt: &Settings) -> Result<(), String
     for fix in [
         poetry::fix,
         mypy::fix,
+        dynamic_metadata::fix,
         setuptools::fix,
         hatch::fix,
         pyright::fix,

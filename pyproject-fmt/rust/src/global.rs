@@ -41,6 +41,7 @@ const TABLE_ORDER: &[&str] = &[
     "tool.hatch",
     "tool.flit",
     "tool.scikit-build",
+    "tool.dynamic-metadata",
     "tool.meson-python",
     "tool.maturin",
     "tool.pixi",
