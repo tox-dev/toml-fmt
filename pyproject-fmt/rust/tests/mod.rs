@@ -17,6 +17,7 @@ mod deptry_tests;
 mod disabled_tests;
 mod djlint_tests;
 mod docformatter_tests;
+mod dynamic_metadata_tests;
 mod global_tests;
 mod hatch_tests;
 mod interrogate_tests;

@@ -186,8 +186,8 @@ The formatter writes tables in this order:
 4. ``[tool.*]`` sections in the order:
 
    1. Build backends: ``poetry``, ``poetry-dynamic-versioning``, ``pdm``, ``setuptools``, ``distutils``,
-      ``setuptools_scm``, ``hatch``, ``flit``, ``scikit-build``, ``meson-python``, ``maturin``, ``pixi``,
-      ``whey``, ``py-build-cmake``, ``sphinx-theme-builder``, ``uv``
+      ``setuptools_scm``, ``hatch``, ``flit``, ``scikit-build``, ``dynamic-metadata``, ``meson-python``,
+      ``maturin``, ``pixi``, ``whey``, ``py-build-cmake``, ``sphinx-theme-builder``, ``uv``
    2. Builders: ``cibuildwheel``, ``nuitka``
    3. Linters/formatters: ``autopep8``, ``black``, ``yapf``, ``djlint``, ``ruff``, ``isort``, ``flake8``,
       ``pycln``, ``nbqa``, ``pylint``, ``repo-review``, ``codespell``, ``docformatter``, ``pydoclint``,
@@ -1000,6 +1000,19 @@ Keys follow meta → build → cmake → ninja → sdist → wheel → install �
 **Preserved as written:** ``packages`` (a later path can replace what an earlier one installed), ``include`` and
 ``exclude`` (read the way a gitignore is read, where a later negation takes back an earlier match), ``targets`` and
 ``components`` (cmake runs and installs them in order), and ``args`` and ``define`` (CLI argv for cmake/ninja).
+
+``[[tool.dynamic-metadata]]``
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+`dynamic-metadata <https://dynamic-metadata.readthedocs.io/en/latest/>`_ defines a plugin protocol that lets
+a Python build backend compute ``[project]`` fields (``version``, ``readme``, ``dependencies``, ...) at build
+time. Plugins are configured as an ordered array of tables, ``[[tool.dynamic-metadata]]``, each naming a
+provider. Entries run in order, so a later entry sees every field an earlier entry produced.
+
+
+**Key ordering:** ``provider`` → ``field`` → remaining keys alphabetically.
+
+**Preserved as written:** the order of the entries, since each provider runs after the ones above it.
 
 ``[tool.maturin]``
 ~~~~~~~~~~~~~~~~~~
