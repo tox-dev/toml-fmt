@@ -4,7 +4,7 @@ import os
 import tomllib
 from argparse import ArgumentTypeError
 from importlib.metadata import version
-from io import StringIO
+from io import BytesIO, StringIO, TextIOWrapper
 from typing import TYPE_CHECKING, ClassVar, Final
 
 import pytest
@@ -310,6 +310,56 @@ def test_dumb_stdin(capsys: pytest.CaptureFixture[str], mocker: MockerFixture) -
     out, err = capsys.readouterr()
     assert not err
     assert out.splitlines() == ["ok = 1", "extras = 'E'"]
+
+
+def test_stdin_and_stdout_are_utf_8_whatever_the_locale(mocker: MockerFixture) -> None:
+    written = BytesIO()
+    mocker.patch("sys.stdin", TextIOWrapper(BytesIO('ok = "Şule 🚀"'.encode()), encoding="cp1254"))
+    mocker.patch("sys.stdout", TextIOWrapper(written, encoding="cp1254", newline="", write_through=True))
+
+    run(Dumb(), ["E", "-"])
+
+    assert written.getvalue().decode() == "ok = \"Şule 🚀\"\nextras = 'E'"
+
+
+def test_a_replaced_stdout_receives_the_output(mocker: MockerFixture) -> None:
+    mocker.patch("sys.stdin", StringIO("ok = 1"))
+    stdout = mocker.patch("sys.stdout", StringIO())
+
+    run(Dumb(), ["E", "-"])
+
+    assert stdout.getvalue() == "ok = 1\nextras = 'E'"
+
+
+def test_stdout_keeps_its_error_handler(mocker: MockerFixture) -> None:
+    stdout = TextIOWrapper(BytesIO(), encoding="cp1254", errors="surrogateescape")
+    mocker.patch("sys.stdin", StringIO("ok = 1"))
+    mocker.patch("sys.stdout", stdout)
+
+    run(Dumb(), ["E", "-"])
+
+    assert stdout.errors == "surrogateescape"
+
+
+def test_stdin_that_is_not_utf_8_is_rejected(capsys: pytest.CaptureFixture[str], mocker: MockerFixture) -> None:
+    mocker.patch("sys.stdin", TextIOWrapper(BytesIO('ok = "Ş"'.encode("cp1254")), encoding="cp1254"))
+
+    with pytest.raises(SystemExit):
+        run(Dumb(), ["E", "-"])
+
+    assert "error: <stdin>: 'utf-8' codec can't decode byte 0xde" in capsys.readouterr().err
+
+
+def test_a_path_is_formatted_after_the_caller_read_from_stdin(mocker: MockerFixture, tmp_path: Path) -> None:
+    stdin = TextIOWrapper(BytesIO(b"first\nsecond\n"), encoding="utf-8")
+    stdin.readline()
+    mocker.patch("sys.stdin", stdin)
+    dumb = tmp_path / "dumb.toml"
+    dumb.write_text("ok = 1", encoding="utf-8")
+
+    run(Dumb(), ["E", str(dumb)])
+
+    assert dumb.read_text(encoding="utf-8") == "ok = 1\nextras = 'E'"
 
 
 def _leave_missing(_path: Path) -> None: ...
