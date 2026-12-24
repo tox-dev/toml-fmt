@@ -27,6 +27,7 @@ from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
 from functools import partial
+from io import TextIOWrapper
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
@@ -176,6 +177,10 @@ def run(  # ruff: ignore[non-empty-init-module]  # original public path
     :param args: the command line arguments, or ``None`` to read ``sys.argv``.
     :returns: 1 when an input changed or was rejected, otherwise 0.
     """
+    # TOML is UTF-8, but before Python 3.15 a redirected stream has the encoding of the locale on Windows
+    if isinstance(sys.stdout, TextIOWrapper):
+        # a new encoding resets the error handler, and a diff can name a path that only this one can print
+        sys.stdout.reconfigure(encoding="utf-8", errors=sys.stdout.errors)
     # A supplied argument list supports embedding; the console script falls back to ``sys.argv``.
     configs = _cli_args(formatter, sys.argv[1:] if args is None else args)
     # collect first: any() over a generator stops at the first changed input and leaves the rest unformatted
@@ -275,7 +280,12 @@ def _read_input(  # ruff: ignore[non-empty-init-module]  # root implementation
     parser: ArgumentParser, path: Path | None
 ) -> tuple[str, str]:
     if path is None:
-        return sys.stdin.read(), "\n"
+        if isinstance(sys.stdin, TextIOWrapper):
+            sys.stdin.reconfigure(encoding="utf-8")
+        try:
+            return sys.stdin.read(), "\n"
+        except UnicodeDecodeError as exc:
+            parser.error(f"{_display_name(path)}: {exc}")
     try:
         with path.open(encoding="utf-8", newline="") as file_handler:
             raw = file_handler.read()
