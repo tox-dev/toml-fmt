@@ -7,6 +7,7 @@ __lazy_modules__ = [
     "copy",
     "difflib",
     "functools",
+    "io",
     "pathlib",
     "string",
 ]
