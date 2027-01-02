@@ -108,7 +108,7 @@ jobs:
       - name: 🔑 Create release App token
         id: token
         if: steps.patch.outputs.changed == 'true'
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -119,7 +119,7 @@ jobs:
           permission-issues: write
       - name: 🔀 Open maintenance pull request
         if: steps.patch.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v8.1.3
+        uses: peter-evans/create-pull-request@v8.1.4
         with:
           token: ${{ steps.token.outputs.token }}
           branch: ${{ inputs.branch }}
